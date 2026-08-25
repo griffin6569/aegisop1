@@ -1,0 +1,19 @@
+{
+  "name": "aegisops",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "agents/*",
+    "mcp/*",
+    "a2a/*",
+    "harness",
+    "agentops/*",
+    "shared"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev -w apps/api",
+    "dev:web": "npm run dev -w apps/web",
+    "dev": "concurrently \"npm run dev:api\" \"npm run dev:web\""
+  }
+}

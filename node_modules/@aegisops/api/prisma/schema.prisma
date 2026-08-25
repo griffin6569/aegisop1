@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Repository {
+  id          String    @id @default(uuid())
+  name        String
+  url         String
+  createdAt   DateTime  @default(now())
+  missions    Mission[]
+}
+
+model Mission {
+  id                  String     @id @default(uuid())
+  repositoryId        String
+  objective           String
+  status              String     @default("CREATED") // CREATED, ACTIVE, PAUSED, COMPLETED, FAILED
+  riskPolicy          String     @default("MEDIUM")
+  humanApprovalRequired Boolean  @default(true)
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+  repository          Repository @relation(fields: [repositoryId], references: [id])
+  workItems           WorkItem[]
+  auditEvents         AuditEvent[]
+}
+
+model WorkItem {
+  id              String   @id @default(uuid())
+  missionId       String
+  title           String
+  description     String
+  severity        String   @default("LOW")
+  status          String   @default("DISCOVERED")
+  priorityScore   Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  mission         Mission  @relation(fields: [missionId], references: [id])
+}
+
+model AuditEvent {
+  id          String   @id @default(cuid())
+  missionId   String
+  mission     Mission  @relation(fields: [missionId], references: [id])
+  
+  // Core AgentEvent Fields
+  agentId     String?
+  eventType   String   // mission_started, tool_called, etc.
+  severity    String   // info | success | warning | error | critical
+  message     String
+  
+  // Optional AgentEvent Fields
+  taskId         String?
+  tool           String?
+  toolCallId     String?
+  a2aMessageId   String?
+  duration       Int?
+  retryAttempt   Int?
+  riskLevel      String?
+  
+  metadata    String?  // JSON string for extra data
+  createdAt   DateTime @default(now())
+}
+
+model ApiKey {
+  id           String   @id @default(cuid())
+  providerName String   @unique
+  displayName  String
+  encryptedKey String
+  baseUrl      String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model RiskPolicy {
+  id          String   @id @default(cuid())
+  globPattern String   @unique // e.g., 'src/payments/**'
+  riskLevel   String   // 'LOW', 'MEDIUM', 'HIGH'
+  description String?
+  createdAt   DateTime @default(now())
+}
